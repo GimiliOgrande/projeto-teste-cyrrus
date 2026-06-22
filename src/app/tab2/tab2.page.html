@@ -1,0 +1,259 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title slot="start">Caderneta Virtual</ion-title>
+
+    <!-- Seletor Rápido de Criança Ativa no Header -->
+    <ion-buttons slot="end" *ngIf="children$ | async as children">
+      <div class="child-picker-container" *ngIf="children.length > 0">
+        <ion-select 
+          interface="popover" 
+          [value]="(selectedChild$ | async)?.id" 
+          (ionChange)="onChildChange($event)"
+          class="header-child-select"
+        >
+          <ion-select-option *ngFor="let c of children" [value]="c.id">
+            {{ getAvatarEmoji(c.avatarUrl) }} {{ c.name.split(' ')[0] }}
+          </ion-select-option>
+        </ion-select>
+      </div>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="card-content">
+  <ng-container *ngIf="selectedChild$ | async as child; else noChildTemplate">
+    
+    <!-- Filtros de Busca e Status -->
+    <div class="filter-bar">
+      <ion-searchbar 
+        placeholder="Buscar por vacina..." 
+        [(ngModel)]="searchTerm"
+        class="custom-searchbar"
+      ></ion-searchbar>
+
+      <ion-segment [(ngModel)]="selectedFilter" class="custom-segment" scrollable>
+        <ion-segment-button value="all">
+          <ion-label>Todas</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="overdue">
+          <ion-label>Atrasadas</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="pending">
+          <ion-label>Pendentes</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="completed">
+          <ion-label>Realizadas</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Linha do Tempo de Vacinação -->
+    <div class="timeline-container">
+      <div *ngIf="getGroupedDoses(child).length === 0" class="empty-state">
+        <ion-icon name="search-outline" class="empty-icon"></ion-icon>
+        <p>Nenhuma dose encontrada para os filtros selecionados.</p>
+      </div>
+
+      <div class="age-group" *ngFor="let group of getGroupedDoses(child)">
+        <!-- Cabeçalho da Faixa Etária -->
+        <div class="age-header">
+          <div class="age-badge-marker"></div>
+          <h3>{{ group.ageLabel }}</h3>
+        </div>
+
+        <!-- Doses desta Faixa Etária -->
+        <div class="doses-list">
+          <ion-card 
+            *ngFor="let dose of group.doses" 
+            class="dose-card" 
+            [class.card-realizada]="child.getDoseStatus(dose) === 'REALIZADA'"
+            [class.card-atrasada]="child.getDoseStatus(dose) === 'ATRASADA'"
+            [class.card-pendente]="child.getDoseStatus(dose) === 'PENDENTE'"
+            (click)="openDoseDetails(dose, child)"
+          >
+            <ion-card-content class="dose-card-layout">
+              <!-- Indicador de Status com Ícone -->
+              <div class="status-indicator">
+                <div class="indicator-circle" [ngClass]="child.getDoseStatus(dose).toLowerCase()">
+                  <ion-icon *ngIf="child.getDoseStatus(dose) === 'REALIZADA'" name="checkmark-circle"></ion-icon>
+                  <ion-icon *ngIf="child.getDoseStatus(dose) === 'ATRASADA'" name="alert-circle"></ion-icon>
+                  <ion-icon *ngIf="child.getDoseStatus(dose) === 'PENDENTE'" name="hourglass-outline"></ion-icon>
+                </div>
+              </div>
+
+              <!-- Informações da Vacina -->
+              <div class="dose-info">
+                <div class="dose-name-row">
+                  <h4>{{ dose.vaccineName }}</h4>
+                  <ion-badge 
+                    [color]="child.getDoseStatus(dose) === 'REALIZADA' ? 'success' : (child.getDoseStatus(dose) === 'ATRASADA' ? 'danger' : 'secondary')"
+                    class="status-badge"
+                  >
+                    {{ getDoseStatusLabel(child, dose) }}
+                  </ion-badge>
+                </div>
+                <p class="dose-subtitle">{{ dose.name }}</p>
+                <p class="dose-diseases">Previne: {{ vaccineService.getVaccineById(dose.vaccineId)?.targetDiseases?.join(', ') }}</p>
+                
+                <!-- Rodapé informativo se aplicada -->
+                <div class="applied-footer-info" *ngIf="child.getAppliedDoseDetail(dose.id) as applied">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <span>Aplicada em {{ applied.dateApplied | date: 'dd/MM/yyyy' : 'UTC' }}</span>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Detalhe da Vacina / Registro de Aplicação -->
+    <ion-modal [isOpen]="isDetailModalOpen" (didDismiss)="closeDetailModal()">
+      <ng-template>
+        <ion-header>
+          <ion-toolbar color="dark">
+            <ion-title>Detalhes da Vacina</ion-title>
+            <ion-buttons slot="end">
+              <ion-button (click)="closeDetailModal()">
+                <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+              </ion-button>
+            </ion-buttons>
+          </ion-toolbar>
+        </ion-header>
+
+        <ion-content class="ion-padding modal-content" *ngIf="selectedDose">
+          <div class="vaccine-detail-view">
+            
+            <!-- Cabeçalho do Detalhe -->
+            <div class="detail-header">
+              <h2>{{ selectedDose.vaccineName }}</h2>
+              <p class="dose-type">{{ selectedDose.name }}</p>
+              
+              <!-- Badge de Status Ativo -->
+              <ion-badge 
+                [color]="child.getDoseStatus(selectedDose) === 'REALIZADA' ? 'success' : (child.getDoseStatus(selectedDose) === 'ATRASADA' ? 'danger' : 'secondary')"
+                class="modal-status-badge"
+              >
+                {{ getDoseStatusLabel(child, selectedDose) }}
+              </ion-badge>
+            </div>
+
+            <!-- Prevenção de doenças -->
+            <div class="detail-diseases" *ngIf="selectedVaccine">
+              <span class="label-title">Doenças que Previne</span>
+              <div class="diseases-tags">
+                <span *ngFor="let dis of selectedVaccine.targetDiseases" class="disease-tag">
+                  <ion-icon name="shield-outline"></ion-icon>
+                  {{ dis }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Descrição -->
+            <div class="detail-section" *ngIf="selectedVaccine">
+              <span class="label-title">Sobre a Vacina</span>
+              <p class="section-desc">{{ selectedVaccine.description }}</p>
+            </div>
+
+            <!-- Idade recomendada -->
+            <div class="detail-section">
+              <span class="label-title">Esquema Vacinal Recomendado</span>
+              <p class="section-desc">Esta dose deve ser aplicada aos <strong>{{ selectedDose.ageMonthsDue === 0 ? 'Nascer' : selectedDose.ageMonthsDue + ' meses' }}</strong> de idade.</p>
+            </div>
+
+            <hr class="divider">
+
+            <!-- CASO 1: VACINA JÁ REALIZADA (MOSTRAR DADOS E BOTAO DESFAZER) -->
+            <div class="application-form-section" *ngIf="child.getDoseStatus(selectedDose) === 'REALIZADA'">
+              <h3 class="form-title">Dados da Aplicação</h3>
+              <div class="info-details-box">
+                <div class="info-row">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <div>
+                    <label>Data da Aplicação</label>
+                    <p>{{ formDateApplied | date: 'dd/MM/yyyy' : 'UTC' }}</p>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <ion-icon name="barcode-outline"></ion-icon>
+                  <div>
+                    <label>Lote</label>
+                    <p>{{ formBatch || 'Não informado' }}</p>
+                  </div>
+                </div>
+                <div class="info-row">
+                  <ion-icon name="business-outline"></ion-icon>
+                  <div>
+                    <label>Unidade de Saúde</label>
+                    <p>{{ formFacility || 'Não informada' }}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Botão para desfazer aplicação -->
+              <ion-button expand="block" fill="outline" color="danger" (click)="undoDose(child)" class="action-btn undo-btn">
+                <ion-icon name="refresh-outline" slot="start"></ion-icon>
+                Desfazer Registro de Aplicação
+              </ion-button>
+            </div>
+
+            <!-- CASO 2: VACINA PENDENTE OU ATRASADA (MOSTRAR FORMULARIO DE APLICAÇÃO) -->
+            <div class="application-form-section" *ngIf="child.getDoseStatus(selectedDose) !== 'REALIZADA'">
+              <h3 class="form-title">Registrar Aplicação</h3>
+              <p class="form-desc">Insira os dados do cartão de vacinação físico para registrar no aplicativo.</p>
+
+              <!-- Data da aplicação -->
+              <div class="form-group">
+                <label for="app-date">Data de Aplicação</label>
+                <ion-input 
+                  id="app-date"
+                  type="date" 
+                  [(ngModel)]="formDateApplied" 
+                  class="custom-input"
+                ></ion-input>
+              </div>
+
+              <!-- Lote -->
+              <div class="form-group">
+                <label for="app-batch">Lote da Vacina</label>
+                <ion-input 
+                  id="app-batch"
+                  placeholder="Ex: PNT821-C" 
+                  [(ngModel)]="formBatch" 
+                  class="custom-input"
+                ></ion-input>
+              </div>
+
+              <!-- Local -->
+              <div class="form-group">
+                <label for="app-facility">Posto / Unidade de Saúde</label>
+                <ion-input 
+                  id="app-facility"
+                  placeholder="Ex: UBS Central" 
+                  [(ngModel)]="formFacility" 
+                  class="custom-input"
+                ></ion-input>
+              </div>
+
+              <ion-button expand="block" color="primary" (click)="applyDose(child)" class="action-btn confirm-btn">
+                <ion-icon name="checkmark-circle" slot="start"></ion-icon>
+                Confirmar Aplicação de Dose
+              </ion-button>
+            </div>
+
+          </div>
+        </ion-content>
+      </ng-template>
+    </ion-modal>
+
+  </ng-container>
+
+  <!-- Template se não houver nenhuma criança -->
+  <ng-template #noChildTemplate>
+    <div class="no-child-container">
+      <ion-icon name="people-outline" class="no-child-icon"></ion-icon>
+      <h3>Nenhuma criança cadastrada</h3>
+      <p>Cadastre um perfil de filho para começar o acompanhamento de vacinas.</p>
+    </div>
+  </ng-template>
+</ion-content>

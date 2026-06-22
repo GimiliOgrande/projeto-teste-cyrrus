@@ -1,0 +1,531 @@
+.card-content {
+  --background: var(--ion-background-color);
+}
+
+/* Header & Seletor */
+.header-child-select {
+  --background: rgba(255, 255, 255, 0.12);
+  --placeholder-color: #ffffff;
+  --placeholder-opacity: 0.9;
+  border-radius: 20px;
+  padding: 6px 14px;
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-right: 8px;
+  min-height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  &::part(icon) {
+    color: #ffffff;
+  }
+}
+
+/* Filtros */
+.filter-bar {
+  background: var(--ion-card-background);
+  padding: 10px 16px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+  border-bottom: 1px solid var(--ion-border-color);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.custom-searchbar {
+  --background: var(--ion-color-light);
+  --border-radius: 10px;
+  --placeholder-color: var(--ion-color-medium);
+  --icon-color: var(--ion-color-medium);
+  padding: 0;
+  margin-bottom: 10px;
+}
+
+.custom-segment {
+  background: transparent;
+  --background: var(--ion-color-light);
+  border-radius: 10px;
+  padding: 2px;
+
+  ion-segment-button {
+    --color: var(--ion-color-medium);
+    --color-checked: var(--ion-color-dark-contrast);
+    --background-checked: var(--ion-color-primary);
+    --indicator-color: transparent;
+    --border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    min-height: 36px;
+    margin: 0;
+    text-transform: none;
+  }
+}
+
+/* Linha do Tempo */
+.timeline-container {
+  padding: 20px 16px;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 30px;
+    bottom: 30px;
+    left: 28px;
+    width: 2px;
+    background: var(--ion-border-color);
+    z-index: 1;
+  }
+}
+
+.age-group {
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 2;
+}
+
+.age-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+
+  .age-badge-marker {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--ion-color-primary);
+    border: 3px solid var(--ion-background-color);
+    box-shadow: 0 0 0 2px var(--ion-color-primary);
+    margin-left: 5px;
+    flex-shrink: 0;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--ion-color-dark);
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+  }
+}
+
+.doses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 24px;
+}
+
+.dose-card {
+  margin: 0;
+  border-radius: 14px;
+  background: var(--ion-card-background);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--ion-border-color);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+
+  &:hover {
+    transform: translateX(4px);
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.dose-card-layout {
+  display: flex;
+  align-items: flex-start;
+  padding: 14px 16px;
+  gap: 14px;
+}
+
+/* Indicador de Status */
+.status-indicator {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.indicator-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+
+  &.realizada {
+    background-color: rgba(171, 194, 112, 0.15);
+    color: var(--ion-color-primary);
+  }
+
+  &.atrasada {
+    background-color: rgba(253, 167, 105, 0.15);
+    color: var(--ion-color-tertiary);
+  }
+
+  &.pendente {
+    background-color: rgba(254, 200, 104, 0.15);
+    color: var(--ion-color-secondary-shade);
+  }
+}
+
+/* Informações da Dose */
+.dose-info {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  .dose-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+
+    h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ion-color-dark);
+      margin: 0;
+    }
+  }
+
+  .status-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 3px 6px;
+    text-transform: uppercase;
+  }
+
+  .dose-subtitle {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+
+  .dose-diseases {
+    font-size: 0.75rem;
+    color: var(--ion-color-medium);
+    margin: 2px 0 0 0;
+    line-height: 1.3;
+  }
+}
+
+.applied-footer-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--ion-color-primary);
+  font-weight: 600;
+  margin-top: 6px;
+  background-color: rgba(171, 194, 112, 0.08);
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+
+  ion-icon {
+    font-size: 0.85rem;
+  }
+}
+
+/* Modificadores de Borda do Card Baseado no Status */
+.card-realizada {
+  border-left: 4px solid var(--ion-color-primary);
+}
+
+.card-atrasada {
+  border-left: 4px solid var(--ion-color-tertiary);
+  animation: borderAlert 2s infinite ease-in-out;
+}
+
+.card-pendente {
+  border-left: 4px solid var(--ion-color-secondary);
+}
+
+@keyframes borderAlert {
+  0%, 100% {
+    border-left-color: var(--ion-color-tertiary);
+  }
+  50% {
+    border-left-color: rgba(253, 167, 105, 0.4);
+  }
+}
+
+/* Modal Detalhes da Vacina */
+.vaccine-detail-view {
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detail-header {
+  h2 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--ion-color-dark);
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .dose-type {
+    font-size: 0.95rem;
+    color: var(--ion-color-medium);
+    font-weight: 600;
+    margin: 4px 0 8px 0;
+  }
+
+  .modal-status-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    text-transform: uppercase;
+  }
+}
+
+.label-title {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--ion-color-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.diseases-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.disease-tag {
+  background: var(--ion-color-light);
+  border: 1px solid var(--ion-border-color);
+  color: var(--ion-color-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  ion-icon {
+    color: var(--ion-color-primary);
+  }
+}
+
+.section-desc {
+  font-size: 0.85rem;
+  color: var(--ion-color-dark);
+  line-height: 1.4;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--ion-border-color);
+  margin: 10px 0;
+}
+
+/* Formulário de Aplicação */
+.application-form-section {
+  .form-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+    margin: 0 0 4px 0;
+    font-family: 'Outfit', sans-serif;
+  }
+
+  .form-desc {
+    font-size: 0.85rem;
+    color: var(--ion-color-medium);
+    line-height: 1.4;
+    margin: 0 0 16px 0;
+  }
+}
+
+.info-details-box {
+  background-color: var(--ion-color-light);
+  border: 1px solid var(--ion-border-color);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  ion-icon {
+    font-size: 1.25rem;
+    color: var(--ion-color-primary);
+    margin-top: 2px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ion-color-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  p {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+    margin: 2px 0 0 0;
+  }
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+  }
+}
+
+.custom-input {
+  --background: var(--ion-card-background);
+  --border-color: var(--ion-border-color);
+  --border-style: solid;
+  --border-width: 1px;
+  --padding-start: 12px;
+  --padding-end: 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--ion-color-dark);
+}
+
+.action-btn {
+  margin: 16px 0 0 0;
+  --border-radius: 10px;
+  font-weight: 700;
+  height: 48px;
+  text-transform: none;
+  font-size: 0.95rem;
+}
+
+.confirm-btn {
+  --box-shadow: 0 4px 12px rgba(171, 194, 112, 0.25);
+}
+
+.undo-btn {
+  margin-top: 10px;
+}
+
+/* Fallbacks */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  
+  .empty-icon {
+    font-size: 3rem;
+    color: var(--ion-color-medium);
+    margin-bottom: 10px;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+.no-child-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 30px;
+  text-align: center;
+
+  .no-child-icon {
+    font-size: 4rem;
+    color: var(--ion-color-medium);
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ion-color-dark);
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    font-size: 0.9rem;
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+/* Responsividade Desktop/Tablet */
+@media (min-width: 768px) {
+  .timeline-container {
+    padding: 30px 40px;
+
+    &::before {
+      left: 52px;
+    }
+  }
+
+  .age-header {
+    .age-badge-marker {
+      margin-left: 29px;
+    }
+  }
+
+  .doses-list {
+    padding-left: 48px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .dose-card {
+    height: 100%;
+  }
+
+  .filter-bar {
+    padding: 16px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: space-between;
+
+    .custom-searchbar {
+      flex: 1;
+      max-width: 400px;
+      margin-bottom: 0;
+    }
+
+    .custom-segment {
+      width: auto;
+      flex-shrink: 0;
+    }
+  }
+}

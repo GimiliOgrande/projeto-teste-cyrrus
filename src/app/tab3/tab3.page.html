@@ -1,0 +1,160 @@
+<ion-header>
+  <ion-toolbar color="dark">
+    <ion-title>Gestão da Família</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="family-content">
+  <div class="header-banner">
+    <h2>Meus Filhos</h2>
+    <p>Cadastre e selecione a criança ativa para acompanhar a caderneta e campanhas de vacinação.</p>
+  </div>
+
+  <div class="children-list-container">
+    <ng-container *ngIf="children$ | async as children">
+      <ion-card 
+        *ngFor="let child of children" 
+        [class.active-card]="child.id === (selectedChild$ | async)?.id"
+        (click)="onSelectChild(child.id)"
+        class="child-card"
+      >
+        <ion-card-content class="card-layout">
+          <!-- Bloco do Avatar com Emoji -->
+          <div class="avatar-block" [style.background-color]="getAvatarBgColor(child.avatarUrl)">
+            <span class="avatar-emoji">{{ getAvatarEmoji(child.avatarUrl) }}</span>
+          </div>
+
+          <!-- Informações da Criança -->
+          <div class="info-block">
+            <div class="title-row">
+              <h3>{{ child.name }}</h3>
+              <ion-badge *ngIf="child.id === (selectedChild$ | async)?.id" color="primary" class="active-badge">Ativo</ion-badge>
+            </div>
+            
+            <p class="meta-row">
+              <ion-icon name="calendar-outline" class="meta-icon"></ion-icon>
+              <span>Nasc: {{ child.birthdate | date: 'dd/MM/yyyy' : 'UTC' }}</span>
+              <span class="bullet">•</span>
+              <span><strong>{{ child.getFormattedAge() }}</strong></span>
+            </p>
+
+            <p class="meta-row gender-row">
+              <span *ngIf="child.gender === 'M'">
+                <ion-icon name="male-outline" class="meta-icon boy-color"></ion-icon> Menino
+              </span>
+              <span *ngIf="child.gender === 'F'">
+                <ion-icon name="female-outline" class="meta-icon girl-color"></ion-icon> Menina
+              </span>
+              <span *ngIf="child.gender === 'O'">
+                <ion-icon name="transgender-outline" class="meta-icon"></ion-icon> Outro
+              </span>
+            </p>
+
+            <!-- Barra de Progresso Vacinal -->
+            <div class="progress-container">
+              <div class="progress-text">
+                <span>Progresso Vacinal</span>
+                <span>{{ (getVaccineProgress(child) * 100) | number: '1.0-0' }}%</span>
+              </div>
+              <ion-progress-bar 
+                [value]="getVaccineProgress(child)" 
+                color="primary"
+                class="vaccine-bar"
+              ></ion-progress-bar>
+              <span class="stats-text">
+                {{ child.dosesApplied ? (child.dosesApplied | keyvalue).length : 0 }} doses aplicadas
+              </span>
+            </div>
+          </div>
+
+          <!-- Botões de Ação -->
+          <div class="action-block">
+            <ion-button fill="clear" color="danger" (click)="onDeleteChild(child, $event)" title="Excluir Perfil">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </ng-container>
+  </div>
+
+  <!-- Botão Flutuante para Cadastrar Criança -->
+  <div class="fab-btn-container">
+    <ion-button expand="block" color="primary" (click)="openAddModal()" class="add-child-btn">
+      <ion-icon name="add-outline" slot="start"></ion-icon>
+      Cadastrar Nova Criança
+    </ion-button>
+  </div>
+
+  <!-- Modal para adicionar Criança -->
+  <ion-modal [isOpen]="isModalOpen" (didDismiss)="closeModal()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="dark">
+          <ion-title>Cadastrar Filho(a)</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="closeModal()">Cancelar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding modal-content">
+        <div class="modal-form">
+          <p class="form-desc">Crie um perfil para acompanhar individualmente a situação de vacinas do seu dependente.</p>
+
+          <!-- Nome -->
+          <div class="form-group">
+            <label for="name">Nome Completo</label>
+            <ion-input 
+              id="name"
+              placeholder="Ex: Pedro Henrique Silva" 
+              [(ngModel)]="newName" 
+              class="custom-input"
+            ></ion-input>
+          </div>
+
+          <!-- Data Nascimento -->
+          <div class="form-group">
+            <label for="birthdate">Data de Nascimento</label>
+            <ion-input 
+              id="birthdate"
+              type="date" 
+              [(ngModel)]="newBirthdate" 
+              class="custom-input"
+            ></ion-input>
+          </div>
+
+          <!-- Gênero -->
+          <div class="form-group">
+            <label for="gender">Gênero Biológico</label>
+            <ion-select id="gender" interface="popover" [(ngModel)]="newGender" class="custom-select">
+              <ion-select-option value="M">Masculino</ion-select-option>
+              <ion-select-option value="F">Feminino</ion-select-option>
+              <ion-select-option value="O">Outro</ion-select-option>
+            </ion-select>
+          </div>
+
+          <!-- Seleção de Avatar -->
+          <div class="form-group">
+            <label>Selecione um Personagem/Avatar</label>
+            <div class="avatar-grid">
+              <div 
+                *ngFor="let av of avatars" 
+                class="avatar-option" 
+                [style.background-color]="av.color"
+                [class.selected-avatar]="newAvatar === av.value"
+                (click)="newAvatar = av.value"
+              >
+                <span class="option-emoji">{{ av.emoji }}</span>
+              </div>
+            </div>
+          </div>
+
+          <ion-button expand="block" color="primary" (click)="onSubmit()" class="submit-btn ion-margin-top">
+            Salvar Perfil
+          </ion-button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

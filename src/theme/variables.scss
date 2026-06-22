@@ -1,0 +1,159 @@
+/**
+ * Ionic Variables
+ * ----------------------------------------------------------------------------
+ * Mapeamento da paleta de cores obrigatória do desafio:
+ * - Verde/Oliva: #ABC270
+ * - Amarelo/Laranja Claro: #FEC868
+ * - Laranja Accent: #FDA769
+ * - Escuro Neutro/Texto: #473C33
+ */
+
+:root {
+  /* Brand Theme Colors (Persistent regardless of Dark/Light Mode) */
+  --brand-color-dark: #473C33;
+  --brand-color-dark-shade: #3e352d;
+  --brand-color-dark-tint: #594c41;
+  --brand-color-light: #F9F8F6;
+  --brand-color-primary: #ABC270;
+  --brand-color-secondary: #FEC868;
+  --brand-color-tertiary: #FDA769;
+
+  /** primary (Verde/Oliva) **/
+  --ion-color-primary: #ABC270;
+  --ion-color-primary-rgb: 171, 194, 112;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #96ae63;
+  --ion-color-primary-tint: #b3c87e;
+
+  /** secondary (Amarelo/Laranja Claro) **/
+  --ion-color-secondary: #FEC868;
+  --ion-color-secondary-rgb: 254, 200, 104;
+  --ion-color-secondary-contrast: #473C33;
+  --ion-color-secondary-contrast-rgb: 71, 60, 51;
+  --ion-color-secondary-shade: #e0b05c;
+  --ion-color-secondary-tint: #fede77;
+
+  /** tertiary (Laranja Accent) **/
+  --ion-color-tertiary: #FDA769;
+  --ion-color-tertiary-rgb: 253, 167, 105;
+  --ion-color-tertiary-contrast: #473C33;
+  --ion-color-tertiary-contrast-rgb: 71, 60, 51;
+  --ion-color-tertiary-shade: #df935d;
+  --ion-color-tertiary-tint: #fdb078;
+
+  /** success (Verde/Oliva) **/
+  --ion-color-success: #ABC270;
+  --ion-color-success-rgb: 171, 194, 112;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #96ae63;
+  --ion-color-success-tint: #b3c87e;
+
+  /** warning (Amarelo/Laranja Claro) **/
+  --ion-color-warning: #FEC868;
+  --ion-color-warning-rgb: 254, 200, 104;
+  --ion-color-warning-contrast: #473C33;
+  --ion-color-warning-contrast-rgb: 71, 60, 51;
+  --ion-color-warning-shade: #e0b05c;
+  --ion-color-warning-tint: #fede77;
+
+  /** danger (Laranja Accent) **/
+  --ion-color-danger: #FDA769;
+  --ion-color-danger-rgb: 253, 167, 105;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #df935d;
+  --ion-color-danger-tint: #fdb078;
+
+  /** dark (Escuro Neutro/Texto) **/
+  --ion-color-dark: #473C33;
+  --ion-color-dark-rgb: 71, 60, 51;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #3e352d;
+  --ion-color-dark-tint: #594c41;
+
+  /** medium (Warm Grey/Brown) **/
+  --ion-color-medium: #9B948E;
+  --ion-color-medium-rgb: 155, 148, 142;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #88827d;
+  --ion-color-medium-tint: #a59f9a;
+
+  /** light (Premium Off-White) **/
+  --ion-color-light: #F9F8F6;
+  --ion-color-light-rgb: 249, 248, 246;
+  --ion-color-light-contrast: #473C33;
+  --ion-color-light-contrast-rgb: 71, 60, 51;
+  --ion-color-light-shade: #dbdad8;
+  --ion-color-light-tint: #fafaf9;
+
+  /** Custom Cores de Fundo do App **/
+  --ion-background-color: #FAF9F6;
+  --ion-background-color-rgb: 250, 249, 246;
+
+  --ion-text-color: #473C33;
+  --ion-text-color-rgb: 71, 60, 51;
+
+  --ion-border-color: #E2DFD8;
+
+  /** Card Colors **/
+  --ion-card-background: #ffffff;
+}
+
+/* Forçar fontes premium modernas (Inter / Outfit) */
+body {
+  font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  --ion-font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+/** Configuração Dark Mode Baseada na Paleta **/
+@media (prefers-color-scheme: dark) {
+  body {
+    --ion-background-color: #1E1A17;
+    --ion-background-color-rgb: 30, 26, 23;
+
+    --ion-text-color: #F4F2EE;
+    --ion-text-color-rgb: 244, 242, 238;
+
+    --ion-border-color: #38312B;
+
+    --ion-card-background: #2E2722;
+
+    --ion-color-step-50: #231E1B;
+    --ion-color-step-100: #2A2420;
+    --ion-color-step-150: #312A26;
+    --ion-color-step-200: #38302B;
+    --ion-color-step-250: #3E3631;
+    --ion-color-step-300: #453C36;
+    --ion-color-step-350: #4C423C;
+    --ion-color-step-400: #534841;
+    --ion-color-step-450: #594D47;
+    --ion-color-step-500: #60534C;
+    --ion-color-step-550: #675952;
+    --ion-color-step-600: #6E5F57;
+    --ion-color-step-650: #75655D;
+    --ion-color-step-700: #7B6B62;
+    --ion-color-step-750: #827168;
+    --ion-color-step-800: #89776D;
+    --ion-color-step-850: #907D73;
+    --ion-color-step-900: #978378;
+    --ion-color-step-950: #9E897E;
+
+    --ion-color-light: #2A2420;
+    --ion-color-light-rgb: 42, 36, 32;
+    --ion-color-light-contrast: #F4F2EE;
+    --ion-color-light-contrast-rgb: 244, 242, 238;
+    --ion-color-light-shade: #1E1A17;
+    --ion-color-light-tint: #38302B;
+
+    --ion-color-dark: #F4F2EE;
+    --ion-color-dark-rgb: 244, 242, 238;
+    --ion-color-dark-contrast: #1E1A17;
+    --ion-color-dark-contrast-rgb: 30, 26, 23;
+    --ion-color-dark-shade: #dbdad8;
+    --ion-color-dark-tint: #fafaf9;
+  }
+}

@@ -1,0 +1,191 @@
+<ion-header>
+  <ion-toolbar color="dark" class="dashboard-toolbar">
+    <ion-title slot="start" class="app-logo">
+      <span>Vacina</span><span class="logo-green">Kids</span>
+    </ion-title>
+
+    <!-- Seletor Rápido de Criança Ativa no Header -->
+    <ion-buttons slot="end" *ngIf="children$ | async as children">
+      <div class="child-picker-container" *ngIf="children.length > 0">
+        <ion-select 
+          interface="popover" 
+          [value]="(selectedChild$ | async)?.id" 
+          (ionChange)="onChildChange($event)"
+          class="header-child-select"
+        >
+          <ion-select-option *ngFor="let c of children" [value]="c.id">
+            {{ getAvatarEmoji(c.avatarUrl) }} {{ c.name.split(' ')[0] }}
+          </ion-select-option>
+        </ion-select>
+      </div>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="dashboard-content">
+  <ng-container *ngIf="selectedChild$ | async as child; else noChildTemplate">
+    
+    <!-- Painel de Resumo do Filho Selecionado -->
+    <div class="dashboard-header-card">
+      <div class="child-quick-info">
+        <div class="child-avatar" [style.background-color]="getAvatarBgColor(child.avatarUrl)">
+          <span class="child-avatar-emoji">{{ getAvatarEmoji(child.avatarUrl) }}</span>
+        </div>
+        <div class="child-text-details">
+          <h2>{{ child.name }}</h2>
+          <p class="child-age">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ child.getFormattedAge() }} de idade
+          </p>
+        </div>
+      </div>
+
+      <!-- Progresso Geral -->
+      <div class="progress-section">
+        <div class="progress-labels">
+          <span>Cobertura Vacinal</span>
+          <span>{{ (getVaccineProgress(child) * 100) | number: '1.0-0' }}%</span>
+        </div>
+        <ion-progress-bar [value]="getVaccineProgress(child)" color="primary" class="dashboard-progress-bar"></ion-progress-bar>
+      </div>
+
+      <!-- Boxes de Status Rápidos -->
+      <div class="status-summary-grid">
+        <div class="status-box completed" (click)="goToCard()">
+          <span class="count">{{ child.dosesApplied ? (child.dosesApplied | keyvalue).length : 0 }}</span>
+          <span class="label">Realizadas</span>
+        </div>
+        <div class="status-box pending" (click)="goToCard()">
+          <span class="count">{{ getPendingDosesCount(child) }}</span>
+          <span class="label">Agendadas</span>
+        </div>
+        <div class="status-box overdue" [class.has-overdue]="getOverdueDosesCount(child) > 0" (click)="goToCard()">
+          <span class="count">{{ getOverdueDosesCount(child) }}</span>
+          <span class="label">Atrasadas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cenário 2: Alerta de Vacinas Atrasadas -->
+    <div class="warning-alert-container" *ngIf="getOverdueDosesCount(child) > 0">
+      <ion-card class="alert-card animate-pulse">
+        <ion-card-content class="alert-content">
+          <div class="alert-icon-block">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+          </div>
+          <div class="alert-text-block">
+            <h3>Vacinas em Atraso Detectadas!</h3>
+            <p>Há <strong>{{ getOverdueDosesCount(child) }}</strong> pendências na caderneta de {{ child.name }}. Regularize o quanto antes para garantir a imunização.</p>
+            
+            <div class="overdue-mini-list">
+              <div class="overdue-item" *ngFor="let ov of getOverdueDoses(child)">
+                <span class="badge-danger">Atrasada</span>
+                <strong>{{ ov.vaccineName }}</strong> ({{ ov.name }}) - Prevista para: {{ ov.ageMonthsDue === 0 ? 'Ao nascer' : ov.ageMonthsDue + ' meses' }}
+              </div>
+            </div>
+
+            <ion-button expand="block" fill="outline" color="dark" (click)="goToCard()" class="alert-action-btn">
+              Ver Caderneta Completa
+              <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Mensagem de Sucesso (Se tudo em dia) -->
+    <div class="success-alert-container" *ngIf="getOverdueDosesCount(child) === 0">
+      <ion-card class="success-card">
+        <ion-card-content class="success-content">
+          <div class="success-icon-block">
+            <ion-icon name="shield-checkmark-outline"></ion-icon>
+          </div>
+          <div class="success-text-block">
+            <h3>Saúde Protegida!</h3>
+            <p>Excelente! A caderneta de <strong>{{ child.name }}</strong> está em dia. Nenhuma vacina em atraso cadastrada.</p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Próxima Vacina Prevista -->
+    <div class="next-vaccine-container" *ngIf="getNextUpcomingDose(child) as nextDose">
+      <h3 class="section-title">Próxima Vacinação</h3>
+      <ion-card class="next-vaccine-card">
+        <ion-card-content>
+          <div class="next-header">
+            <ion-icon name="calendar-outline" class="next-icon"></ion-icon>
+            <div class="next-details">
+              <h4>{{ nextDose.vaccineName }}</h4>
+              <p>{{ nextDose.name }}</p>
+            </div>
+            <ion-badge color="secondary" class="next-badge">
+              Previsto para {{ nextDose.ageMonthsDue }} meses
+            </ion-badge>
+          </div>
+          <div class="next-desc">
+            <p>Previne contra: <strong>{{ vaccineService.getVaccineById(nextDose.vaccineId)?.targetDiseases?.join(', ') }}</strong></p>
+          </div>
+          <ion-button fill="clear" color="primary" (click)="goToCard()" class="next-action">
+            Ver detalhes na caderneta
+            <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <!-- Cenário 3: Campanhas de Vacinação Ativas -->
+    <div class="campaigns-container">
+      <div class="campaigns-header">
+        <h3 class="section-title">Campanhas Ativas</h3>
+        <ion-badge color="dark">Novas</ion-badge>
+      </div>
+
+      <div class="campaign-cards-scroll">
+        <ion-card *ngFor="let camp of campaigns" class="campaign-card">
+          <!-- Banner customizado com cores da paleta -->
+          <div class="campaign-banner-bg" [ngClass]="camp.tag.toLowerCase()">
+            <ion-icon name="megaphone-outline" class="campaign-banner-icon"></ion-icon>
+            <span class="campaign-tag-badge">{{ camp.tag }}</span>
+          </div>
+
+          <ion-card-header>
+            <div class="campaign-recommendation-row">
+              <!-- Indicação dinâmica baseada na faixa etária -->
+              <ion-badge *ngIf="isCampaignTarget(camp, child)" color="primary" class="rec-badge">
+                Indicada para {{ child.name.split(' ')[0] }}!
+              </ion-badge>
+              <ion-badge *ngIf="!isCampaignTarget(camp, child)" color="medium" class="rec-badge">
+                Público específico
+              </ion-badge>
+            </div>
+            <ion-card-title>{{ camp.title }}</ion-card-title>
+            <ion-card-subtitle>Válido até {{ camp.endDate | date: 'dd/MM/yyyy' : 'UTC' }}</ion-card-subtitle>
+          </ion-card-header>
+
+          <ion-card-content>
+            <p class="campaign-description">{{ camp.description }}</p>
+            <div class="campaign-target">
+              <strong>Público-alvo:</strong> Crianças de 
+              {{ camp.targetAgeMinMonths === 0 ? '0' : camp.targetAgeMinMonths }} meses a 
+              {{ camp.targetAgeMaxMonths >= 12 ? (camp.targetAgeMaxMonths / 12) + ' anos' : camp.targetAgeMaxMonths + ' meses' }}.
+            </div>
+          </ion-card-content>
+        </ion-card>
+      </div>
+    </div>
+
+  </ng-container>
+
+  <!-- Template se não houver nenhuma criança (segurança) -->
+  <ng-template #noChildTemplate>
+    <div class="no-child-container">
+      <ion-icon name="people-outline" class="no-child-icon"></ion-icon>
+      <h3>Nenhuma criança encontrada</h3>
+      <p>Cadastre um perfil de filho para começar o acompanhamento de vacinas.</p>
+      <ion-button expand="block" color="primary" (click)="goToFamily()">
+        Cadastrar Primeiro Filho
+      </ion-button>
+    </div>
+  </ng-template>
+</ion-content>
